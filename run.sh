@@ -1,4 +1,3 @@
 #!/bin/bash
 
-#./build.sh
-./ExampleServer
+./build/example/ExampleServer

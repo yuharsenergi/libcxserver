@@ -15,6 +15,7 @@
 #include <algorithm>
 
 #include "cxserver.hpp"
+#include <sys/wait.h>
 
 auto callback(const CXSspace::CXSRequest_t& request, CXSspace::CXSResponse_t& response)->void* {
     // std::cout << "[ <<< ][" << request.http.path << "] " << std::endl;
@@ -26,15 +27,11 @@ auto callback(const CXSspace::CXSRequest_t& request, CXSspace::CXSResponse_t& re
     }
     #endif
     // Set the response output
-    response.payload = "<html><body><h2>OK!</h2></body></html>";
+    response.payload = "OK!";
+    // response.payload = "<html><body><h2>OK!</h2></body></html>";
     // std::cout << "[ >>> ] " << response.payload << std::endl;
-    
+    // sleep(1);
     return nullptr;
-}
-
-auto CXScreateErrorResponse(std::string_view _reqType, std::string_view _path)->std::string
-{
-    return "";
 }
 
 int main() {
@@ -42,8 +39,8 @@ int main() {
 
     try {
         CXServer server(PORT);
-        server.addPath("/", CXSspace::CXSRequestType_e::CXSTypeGet, callback);
-        server.addPath("/", CXSspace::CXSRequestType_e::CXSTypePost, callback);
+        // server.addPath("/", CXSspace::CXSRequestType_e::CXSTypeGet, callback);
+        // server.addPath("/", CXSspace::CXSRequestType_e::CXSTypePost, callback);
         
         server.addPath("/psl", CXSspace::CXSRequestType_e::CXSTypeGet, callback);
         server.addPath("/psl", CXSspace::CXSRequestType_e::CXSTypePost, callback);
@@ -56,8 +53,7 @@ int main() {
         std::cout << "Server is running. Press Enter to stop." << std::endl;
         std::cout << "You can connect using a web browser at http://0.0.0.0:" << PORT << " or with 'curl 0.0.0.0:" << PORT << "'" << std::endl;
         
-        // Wait for user input to stop the server
-        std::cin.get();
+        server.wait();
 
         std::cout << "Stopping server..." << std::endl;
         server.stop();

@@ -1,3 +1,5 @@
 build/
 report/
 valgrind/
+ExampleServer
+test/

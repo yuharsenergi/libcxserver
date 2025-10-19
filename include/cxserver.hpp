@@ -5,9 +5,7 @@
  * @version 1.0.0
  * @date 2025-10-14
  * 
- * @copyright MIT License
- * Copyright (c) 2025 ergi
- * 
+ * @copyright Copyright (c) 2023 Yuharsen Ergi
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
@@ -26,13 +24,14 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  * 
- ********************************************************************************/
+********************************************************************************/
 #ifndef LIBCXSERVER_HPP
 #define LIBCXSERVER_HPP
 
 #include <string>
 #include <sstream>
 #include <string_view>
+#include <unordered_map>
 
 
 namespace CXSspace {
@@ -57,7 +56,7 @@ namespace CXSspace {
     };
 
     /* Type handling for header map<key, value> */
-    typedef std::map<std::string, std::string> CXSHeader;
+    using CXSHeader = std::unordered_map<std::string, std::string>; // Assuming CXSHeader is defined this way
 
     struct CXSRequestLine_t {
         std::string method;
@@ -153,6 +152,12 @@ public:
      * @return std::string The returned value of the header
      */
     void getHeader(const CXSspace::CXSHeader& headers, const std::string& key, std::string& output);
+    
+    /**
+     * @brief 
+     * 
+     */
+    void wait();
 
 
 private:
@@ -188,12 +193,14 @@ private:
 
     /* Variables listed below */
     int port_;
+    int MAX_WORKER;
     std::atomic<int> server_socket_fd_;
     std::atomic<bool> is_running_;
-    std::thread server_thread_;
+    std::thread server_thread_[4];
+    std::mutex clients_mutex_;
     std::vector<std::thread> client_threads_;
     std::vector<CXSspace::CXSpath_t> paths;  // Vector to hold registered paths
-    std::mutex clients_mutex_;
+    std::vector<pid_t> worker_pids;
 };
 
 #endif
